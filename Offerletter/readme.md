@@ -132,8 +132,8 @@ Because Google blocks direct password access for third-party scripts, you must g
 6. Update lines 15–16 in `send_offers.py`:
 
 ```python
-SENDER_EMAIL = "SAICHARANBHUTHKURI468@GMAIL.COM"
-SENDER_PASSWORD = "gtuhlvdyrygvvmbb"  # Paste your 16-character App Password
+SENDER_EMAIL = "[EMAIL_ADDRESS]"
+SENDER_PASSWORD = "[PASSWORD]"  # Paste your 16-character App Password
 
 ```
 

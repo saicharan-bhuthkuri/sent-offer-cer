@@ -14,8 +14,8 @@ EXCEL_FILE = "Marked_R&D_Volunteers_Registration_Details-v3.xlsx"
 PPTX_TEMPLATE = "OFFER LETTER (1).pptx"
 
 # Sender Credentials
-SENDER_EMAIL = "SAICHARANBHUTHKURI468@GMAIL.COM"
-SENDER_PASSWORD = "gtuhlvdyrygvvmbb"  # Your 16-character Gmail App Password
+SENDER_EMAIL = "recruitmentrd6@gmail.com"
+SENDER_PASSWORD = "kohmtlqkeezrbewz"  # 16-character App Password
 
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 465
@@ -87,49 +87,54 @@ def generate_and_send_offers():
     
     today_date = datetime.now().strftime("%d-%m-%Y")
     
-    for index, row in df.iterrows():
-        student_name = str(row.get('Full Name', '')).strip()
-        recipient_email = str(row.get('Email Address', '')).strip()
-        ref_no = str(row.get('R&D/COORD/OFFER/2026-2027/001', '')).strip()
-        year_branch = str(row.get('Year & Branch', '')).strip()
-        dept_name = str(row.get('Department Name', row.get('Branch', ''))).strip()
-        
-        print(f"\n[{index + 1}/{len(df)}] Processing offer letter for: {student_name}")
-        
-        # Placeholder dictionary mapping Excel values to PPTX tags
-        replacements = {
-            "{{R&D/COORD/OFFER/2026-2027/001}}": ref_no,
-            "{{Data}}": today_date,
-            "{{Date}}": today_date,
-            "{{Student Name}}": student_name,
-            "{{Year & Branch}}": year_branch,
-            "{{Department Name}}": dept_name,
-            # Single-bracket fallbacks
-            "R&D/COORD/OFFER/2026-2027/001": ref_no,
-            "[Student Name]": student_name,
-            "[Year & Branch]": year_branch,
-            "[Department Name]": dept_name
-        }
-        
-        temp_pptx = f"Temp_{student_name}.pptx"
-        pdf_filename = f"Offer_Letter_{student_name}.pdf"
+    print("Connecting to Gmail SMTP server...")
+    with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT) as server:
+        server.login(SENDER_EMAIL, SENDER_PASSWORD)
+        print("Authentication successful!")
 
-        try:
-            # Step 1: Open PPTX template & replace placeholder text
-            prs = Presentation(PPTX_TEMPLATE)
-            replace_text_in_pptx(prs, replacements)
-            prs.save(temp_pptx)
+        for index, row in df.iterrows():
+            student_name = str(row.get('Full Name', '')).strip()
+            recipient_email = str(row.get('Email Address', '')).strip()
+            ref_no = str(row.get('R&D/COORD/OFFER/2026-2027/001', '')).strip()
+            year_branch = str(row.get('Year & Branch', '')).strip()
+            dept_name = str(row.get('Department Name', row.get('Branch', ''))).strip()
             
-            # Step 2: Convert populated PPTX to PDF document
-            convert_pptx_to_pdf(temp_pptx, pdf_filename)
+            print(f"\n[{index + 1}/{len(df)}] Processing offer letter for: {student_name}")
             
-            # Step 3: Compose Email Message
-            msg = EmailMessage()
-            msg['Subject'] = f"Offer of Appointment – Student Coordinator (R&D Cell) | {student_name}"
-            msg['From'] = SENDER_EMAIL
-            msg['To'] = recipient_email
+            # Placeholder dictionary mapping Excel values to PPTX tags
+            replacements = {
+                "{{R&D/COORD/OFFER/2026-2027/001}}": ref_no,
+                "{{Data}}": today_date,
+                "{{Date}}": today_date,
+                "{{Student Name}}": student_name,
+                "{{Year & Branch}}": year_branch,
+                "{{Department Name}}": dept_name,
+                # Single-bracket fallbacks
+                "R&D/COORD/OFFER/2026-2027/001": ref_no,
+                "[Student Name]": student_name,
+                "[Year & Branch]": year_branch,
+                "[Department Name]": dept_name
+            }
             
-            msg.set_content(f"""Dear {student_name},
+            temp_pptx = f"Temp_{student_name}.pptx"
+            pdf_filename = f"Offer_Letter_{student_name}.pdf"
+
+            try:
+                # Step 1: Open PPTX template & replace placeholder text
+                prs = Presentation(PPTX_TEMPLATE)
+                replace_text_in_pptx(prs, replacements)
+                prs.save(temp_pptx)
+                
+                # Step 2: Convert populated PPTX to PDF document
+                convert_pptx_to_pdf(temp_pptx, pdf_filename)
+                
+                # Step 3: Compose Email Message
+                msg = EmailMessage()
+                msg['Subject'] = f"Offer of Appointment – Student Coordinator (R&D Cell) | {student_name}"
+                msg['From'] = SENDER_EMAIL
+                msg['To'] = recipient_email
+                
+                msg.set_content(f"""Dear {student_name},
 
 Congratulations!
 
@@ -146,29 +151,26 @@ R&D Cell
 Trinity College of Engineering & Technology (Autonomous), Peddapalli
 """)
 
-            # Step 4: Attach PDF Document
-            with open(pdf_filename, 'rb') as pdf_file:
-                msg.add_attachment(
-                    pdf_file.read(),
-                    maintype='application',
-                    subtype='pdf',
-                    filename=pdf_filename
-                )
-            
-            # Step 5: Send Email via Gmail SSL SMTP
-            with smtplib.SMTP_SSL(SMTP_SERVER, SMTP_PORT) as server:
-                server.login(SENDER_EMAIL, SENDER_PASSWORD)
-                server.send_message(msg)
+                # Step 4: Attach PDF Document
+                with open(pdf_filename, 'rb') as pdf_file:
+                    msg.add_attachment(
+                        pdf_file.read(),
+                        maintype='application',
+                        subtype='pdf',
+                        filename=pdf_filename
+                    )
                 
-            print(f" Successfully emailed offer letter to: {recipient_email}")
+                # Step 5: Send Email
+                server.send_message(msg)
+                print(f" Successfully emailed offer letter to: {recipient_email}")
 
-        finally:
-            # Step 6: Clean up temporary files (both PPTX and PDF)
-            if os.path.exists(temp_pptx):
-                os.remove(temp_pptx)
+            finally:
+                # Step 6: Clean up temporary files (both PPTX and PDF)
+                if os.path.exists(temp_pptx):
+                    os.remove(temp_pptx)
 
-            if os.path.exists(pdf_filename):
-                os.remove(pdf_filename)
+                if os.path.exists(pdf_filename):
+                    os.remove(pdf_filename)
 
     print("\n All offer letters generated, emailed, and cleaned up successfully!")
 
