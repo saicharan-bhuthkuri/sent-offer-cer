@@ -152,3 +152,38 @@ async def update_admin_password(username: str, password_hash: str):
                 [username, password_hash]
             )
             logger.info(f"Created admin: {username} with password hash")
+
+async def init_settings_table():
+    """
+    Initializes the settings table and seeds the default active event details.
+    """
+    async with get_db_client() as client:
+        await client.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+        
+        # Check if settings are seeded
+        res = await client.execute("SELECT count(*) FROM settings")
+        if res.rows[0][0] == 0:
+            await client.execute("INSERT INTO settings (key, value) VALUES ('active_event_name', 'R&D EXPO')")
+            await client.execute("INSERT INTO settings (key, value) VALUES ('active_event_date', '10th August 2026')")
+            logger.info("Seeded default active event settings.")
+
+async def get_setting(key: str, default: str = "") -> str:
+    """
+    Retrieves a setting value from the settings table.
+    """
+    async with get_db_client() as client:
+        res = await client.execute("SELECT value FROM settings WHERE key = ?", [key])
+        if res.rows:
+            return res.rows[0][0]
+        return default
+
+async def set_setting(key: str, value: str):
+    """
+    Updates or inserts a setting key-value pair.
+    """
+    async with get_db_client() as client:
+        await client.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+            [key, value]
+        )
+        logger.info(f"Updated setting: {key} = {value}")

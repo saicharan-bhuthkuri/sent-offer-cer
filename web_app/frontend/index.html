@@ -18,108 +18,104 @@
             <span class="logo-accent">TRINITY</span> R&D CELL PORTAL
         </div>
         <nav class="nav-links">
-            <a href="/admin" class="admin-link-btn" id="admin-page-nav-link">Admin Dashboard</a>
+            <a href="/admin" class="admin-link-btn" id="admin-page-nav-link" target="_blank">Admin Dashboard</a>
         </nav>
     </header>
 
     <main class="main-container">
         <section class="hero-section">
-            <h1>R&D Cell Student Registration</h1>
-            <p class="subtitle">Apply for Participation Certificates or Coordinator Offer Letters directly from the Trinity College Research & Development Cell</p>
+            <h1>R&D Cell Student Applications</h1>
+            <p class="subtitle">Select the document you wish to apply for and fill in the dedicated application form below.</p>
         </section>
 
         <section class="form-section">
-            <div class="card form-card">
+            <!-- Form Switcher Tabs -->
+            <div class="form-switcher-container">
+                <button class="form-switch-btn active" id="switch-cert-btn" data-form="cert-form-wrapper">🎓 Apply for Participation Certificate</button>
+                <button class="form-switch-btn" id="switch-offer-btn" data-form="offer-form-wrapper">💼 Apply for Coordinator Offer Letter</button>
+            </div>
+
+            <!-- Form 1: Certificate Application -->
+            <div class="card form-card-wrapper active" id="cert-form-wrapper">
                 <div class="card-header">
-                    <h2>Application Form</h2>
-                    <p>Enter your details and select what you wish to apply for.</p>
+                    <h2>Participation Certificate Application</h2>
+                    <p>Enter your personal details to apply for your certificate of participation.</p>
                 </div>
 
-                <form id="student-registration-form" novalidate>
-                    <!-- Personal Details -->
+                <form id="certificate-registration-form" novalidate>
+                    <div class="form-group-section">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cert-student-name">Full Name (as in college records) <span class="required">*</span></label>
+                                <input type="text" id="cert-student-name" required placeholder="e.g. John Doe">
+                                <span class="error-msg" id="cert-student-name-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="cert-student-email">Email Address <span class="required">*</span></label>
+                                <input type="email" id="cert-student-email" required placeholder="john.doe@example.com">
+                                <span class="error-msg" id="cert-student-email-error"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group-section">
+                        <h3>Event Details</h3>
+                        <div class="info-card event-preset-card">
+                            <div class="preset-label">Active Event:</div>
+                            <div class="preset-value" id="active-event-name-display">Loading Active Event...</div>
+                            <div class="preset-label margin-top">Date of Event:</div>
+                            <div class="preset-value" id="active-event-date-display">-</div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="cert-submit-btn" class="btn btn-primary btn-large">Submit Certificate Request</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Form 2: Offer Letter Application -->
+            <div class="card form-card-wrapper" id="offer-form-wrapper">
+                <div class="card-header">
+                    <h2>Coordinator Offer Letter Application</h2>
+                    <p>Enter your academic details to apply for your R&D Coordinator Appointment Letter.</p>
+                </div>
+
+                <form id="offer-registration-form" novalidate>
                     <div class="form-group-section">
                         <h3>1. Personal Details</h3>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="student-name">Full Name (as in college records) <span class="required">*</span></label>
-                                <input type="text" id="student-name" name="name" required placeholder="e.g. John Doe">
-                                <span class="error-msg" id="name-error"></span>
+                                <label for="offer-student-name">Full Name (as in college records) <span class="required">*</span></label>
+                                <input type="text" id="offer-student-name" required placeholder="e.g. John Doe">
+                                <span class="error-msg" id="offer-student-name-error"></span>
                             </div>
                             <div class="form-group">
-                                <label for="student-email">Email Address <span class="required">*</span></label>
-                                <input type="email" id="student-email" name="email" required placeholder="john.doe@example.com">
-                                <span class="error-msg" id="email-error"></span>
+                                <label for="offer-student-email">Email Address <span class="required">*</span></label>
+                                <input type="email" id="offer-student-email" required placeholder="john.doe@example.com">
+                                <span class="error-msg" id="offer-student-email-error"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Application Type Selection -->
                     <div class="form-group-section">
-                        <h3>2. What are you applying for? <span class="required">*</span></h3>
-                        <p class="selection-help">You can select either or both options depending on your eligibility.</p>
-                        
-                        <div class="selection-options-grid">
-                            <label class="custom-checkbox-card" id="label-apply-certificate">
-                                <input type="checkbox" id="apply-certificate" name="apply_certificate">
-                                <div class="checkbox-card-content">
-                                    <div class="icon-wrapper">🎓</div>
-                                    <div class="text-wrapper">
-                                        <span class="title">Participation Certificate</span>
-                                        <span class="description">For attending workshops, expo events, or R&D webinars.</span>
-                                    </div>
-                                </div>
-                            </label>
-
-                            <label class="custom-checkbox-card" id="label-apply-offer">
-                                <input type="checkbox" id="apply-offer" name="apply_offer">
-                                <div class="checkbox-card-content">
-                                    <div class="icon-wrapper">💼</div>
-                                    <div class="text-wrapper">
-                                        <span class="title">Student Coordinator Offer Letter</span>
-                                        <span class="description">For appointed R&D cell volunteers & coordinators.</span>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                        <span class="error-msg text-center" id="checkboxes-error"></span>
-                    </div>
-
-                    <!-- Certificate Specific Details (Hidden by default) -->
-                    <div class="form-group-section dynamic-section hidden" id="certificate-details-section">
-                        <h3>3. Certificate Details</h3>
+                        <h3>2. Academic & Coordinator Details</h3>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="event-name">Event Name <span class="required">*</span></label>
-                                <input type="text" id="event-name" name="event_name" placeholder="e.g. R&D EXPO">
-                                <span class="error-msg" id="event-name-error"></span>
+                                <label for="offer-year-branch">Year & Branch <span class="required">*</span></label>
+                                <input type="text" id="offer-year-branch" required placeholder="e.g. III B.Tech CSE">
+                                <span class="error-msg" id="offer-year-branch-error"></span>
                             </div>
                             <div class="form-group">
-                                <label for="event-date">Event Date <span class="required">*</span></label>
-                                <input type="text" id="event-date" name="event_date" placeholder="e.g. 10th August 2026 or DD-MM-YYYY">
-                                <span class="error-msg" id="event-date-error"></span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Offer Letter Specific Details (Hidden by default) -->
-                    <div class="form-group-section dynamic-section hidden" id="offer-details-section">
-                        <h3>4. Coordinator Position Details</h3>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="year-branch">Year & Branch <span class="required">*</span></label>
-                                <input type="text" id="year-branch" name="year_branch" placeholder="e.g. III B.Tech CSE">
-                                <span class="error-msg" id="year-branch-error"></span>
-                            </div>
-                            <div class="form-group">
-                                <label for="department-name">Department Name <span class="required">*</span></label>
-                                <input type="text" id="department-name" name="department" placeholder="e.g. Computer Science & Engineering">
-                                <span class="error-msg" id="department-name-error"></span>
+                                <label for="offer-department-name">Department Name <span class="required">*</span></label>
+                                <input type="text" id="offer-department-name" required placeholder="e.g. Computer Science & Engineering">
+                                <span class="error-msg" id="offer-department-name-error"></span>
                             </div>
                         </div>
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" id="submit-btn" class="btn btn-primary btn-large">Submit Application</button>
+                        <button type="submit" id="offer-submit-btn" class="btn btn-primary btn-large">Submit Offer Letter Request</button>
                     </div>
                 </form>
             </div>

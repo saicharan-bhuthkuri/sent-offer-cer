@@ -13,11 +13,23 @@ from backend import document_service
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+from contextlib import asynccontextmanager
+
 # Logger Setup
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Trinity R&D Cell Portal", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Initialize settings table in database
+    try:
+        await database.init_settings_table()
+        logger.info("Database settings table initialized successfully.")
+    except Exception as e:
+        logger.error(f"Error initializing settings table: {e}")
+    yield
+
+app = FastAPI(title="Trinity R&D Cell Portal", version="1.0.0", lifespan=lifespan)
 
 # CORS setup
 app.add_middleware(
@@ -51,6 +63,10 @@ class OfferApprovePayload(BaseModel):
     ref_no: Optional[str] = None
     department_status: Optional[str] = None
 
+class ActiveEventUpdateSchema(BaseModel):
+    event_name: str
+    event_date: str
+
 # JWT Dependency
 async def get_current_admin(authorization: str = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
@@ -83,18 +99,15 @@ async def register_student(data: StudentRegisterSchema):
     try:
         # 1. Process Certificate Application
         if data.apply_certificate:
-            if not data.event_name or not data.event_date:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail="Event Name and Event Date are required for Certificate applications"
-                )
+            event_name = await database.get_setting("active_event_name", "R&D EXPO")
+            event_date = await database.get_setting("active_event_date", "10th August 2026")
             await database.save_certificate_request(
                 name=data.name,
                 email=data.email,
-                event_name=data.event_name,
-                event_date=data.event_date
+                event_name=event_name,
+                event_date=event_date
             )
-            results["certificate"] = "submitted"
+            results["certificate"] = f"submitted (Preset: {event_name})"
             
         # 2. Process Offer Letter Application
         if data.apply_offer:
@@ -246,6 +259,30 @@ async def reject_offer(id: int, admin_username: str = Depends(get_current_admin)
         return {"status": "success", "message": "Offer letter application rejected successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/active-event")
+async def get_active_event():
+    try:
+        event_name = await database.get_setting("active_event_name", "R&D EXPO")
+        event_date = await database.get_setting("active_event_date", "10th August 2026")
+        return {
+            "event_name": event_name,
+            "event_date": event_date
+        }
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+
+@app.post("/api/admin/active-event")
+async def update_active_event(data: ActiveEventUpdateSchema, admin_username: str = Depends(get_current_admin)):
+    try:
+        await database.set_setting("active_event_name", data.event_name)
+        await database.set_setting("active_event_date", data.event_date)
+        return {
+            "status": "success",
+            "message": "Active event settings updated successfully"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
 
 # ==============================================================================
 # STATIC FILES & ROUTING

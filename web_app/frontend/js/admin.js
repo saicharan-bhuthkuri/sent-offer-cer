@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         logoutBtn.classList.remove('hidden');
         adminUserDisplay.textContent = username || 'admin';
         fetchSubmissions();
+        fetchActiveEventSettings();
     }
 
     // Login Form Handler
@@ -157,14 +158,20 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.classList.add('active');
             activeTab = btn.dataset.tab;
 
-            if (activeTab === 'certificates') {
-                certsTable.classList.remove('hidden');
-                offersTable.classList.add('hidden');
-            } else {
-                certsTable.classList.add('hidden');
-                offersTable.classList.remove('hidden');
-            }
-            renderData();
+             const titleText = document.getElementById('dashboard-title-text');
+             const eventSettingsSection = document.getElementById('event-settings-section');
+             if (activeTab === 'certificates') {
+                 certsTable.classList.remove('hidden');
+                 offersTable.classList.add('hidden');
+                 if (eventSettingsSection) eventSettingsSection.classList.remove('hidden');
+                 if (titleText) titleText.textContent = 'Participation Certificates';
+             } else {
+                 certsTable.classList.add('hidden');
+                 offersTable.classList.remove('hidden');
+                 if (eventSettingsSection) eventSettingsSection.classList.add('hidden');
+                 if (titleText) titleText.textContent = 'Coordinator Offer Letters';
+             }
+             renderData();
         });
     });
 
@@ -477,5 +484,67 @@ document.addEventListener('DOMContentLoaded', () => {
                 toast.remove();
             }
         }, 300);
+    }
+
+    // Fetch and bind active event settings for admin configuration
+    async function fetchActiveEventSettings() {
+        try {
+            const response = await fetch('/api/active-event');
+            if (response.ok) {
+                const data = await response.json();
+                const presetEventName = document.getElementById('preset-event-name');
+                const presetEventDate = document.getElementById('preset-event-date');
+                if (presetEventName) presetEventName.value = data.event_name;
+                if (presetEventDate) presetEventDate.value = data.event_date;
+            }
+        } catch (error) {
+            console.error('Error fetching active event settings:', error);
+        }
+    }
+
+    const eventSettingsForm = document.getElementById('event-settings-form');
+    if (eventSettingsForm) {
+        eventSettingsForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const eventName = document.getElementById('preset-event-name').value.trim();
+            const eventDate = document.getElementById('preset-event-date').value.trim();
+            const saveBtn = document.getElementById('save-settings-btn');
+
+            if (!eventName || !eventDate) {
+                showToast('Please fill in both event name and event date.', 'warning');
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving presets...';
+
+            try {
+                const response = await fetch('/api/admin/active-event', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        event_name: eventName,
+                        event_date: eventDate
+                    })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showToast('Active event settings updated successfully!', 'success');
+                    fetchSubmissions(); // Refetch to show updated event names
+                } else {
+                    showToast(result.detail || 'Failed to save event settings.', 'error');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                showToast('Network error while saving settings.', 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Active Event Settings';
+            }
+        });
     }
 });
