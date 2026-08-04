@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | Trinity R&D Cell Portal</title>
+    <meta name="description" content="Register for R&D participation certificates and student coordinator offer letters at Trinity College of Engineering & Technology.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-container">
+            <span class="logo-accent">TRINITY</span> R&D CELL PORTAL
+        </div>
+        <nav class="nav-links">
+            <a href="/admin" class="admin-link-btn" id="admin-page-nav-link">Admin Dashboard</a>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <section class="hero-section">
+            <h1>R&D Cell Student Registration</h1>
+            <p class="subtitle">Apply for Participation Certificates or Coordinator Offer Letters directly from the Trinity College Research & Development Cell</p>
+        </section>
+
+        <section class="form-section">
+            <div class="card form-card">
+                <div class="card-header">
+                    <h2>Application Form</h2>
+                    <p>Enter your details and select what you wish to apply for.</p>
+                </div>
+
+                <form id="student-registration-form" novalidate>
+                    <!-- Personal Details -->
+                    <div class="form-group-section">
+                        <h3>1. Personal Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="student-name">Full Name (as in college records) <span class="required">*</span></label>
+                                <input type="text" id="student-name" name="name" required placeholder="e.g. John Doe">
+                                <span class="error-msg" id="name-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="student-email">Email Address <span class="required">*</span></label>
+                                <input type="email" id="student-email" name="email" required placeholder="john.doe@example.com">
+                                <span class="error-msg" id="email-error"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Application Type Selection -->
+                    <div class="form-group-section">
+                        <h3>2. What are you applying for? <span class="required">*</span></h3>
+                        <p class="selection-help">You can select either or both options depending on your eligibility.</p>
+                        
+                        <div class="selection-options-grid">
+                            <label class="custom-checkbox-card" id="label-apply-certificate">
+                                <input type="checkbox" id="apply-certificate" name="apply_certificate">
+                                <div class="checkbox-card-content">
+                                    <div class="icon-wrapper">🎓</div>
+                                    <div class="text-wrapper">
+                                        <span class="title">Participation Certificate</span>
+                                        <span class="description">For attending workshops, expo events, or R&D webinars.</span>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label class="custom-checkbox-card" id="label-apply-offer">
+                                <input type="checkbox" id="apply-offer" name="apply_offer">
+                                <div class="checkbox-card-content">
+                                    <div class="icon-wrapper">💼</div>
+                                    <div class="text-wrapper">
+                                        <span class="title">Student Coordinator Offer Letter</span>
+                                        <span class="description">For appointed R&D cell volunteers & coordinators.</span>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <span class="error-msg text-center" id="checkboxes-error"></span>
+                    </div>
+
+                    <!-- Certificate Specific Details (Hidden by default) -->
+                    <div class="form-group-section dynamic-section hidden" id="certificate-details-section">
+                        <h3>3. Certificate Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="event-name">Event Name <span class="required">*</span></label>
+                                <input type="text" id="event-name" name="event_name" placeholder="e.g. R&D EXPO">
+                                <span class="error-msg" id="event-name-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="event-date">Event Date <span class="required">*</span></label>
+                                <input type="text" id="event-date" name="event_date" placeholder="e.g. 10th August 2026 or DD-MM-YYYY">
+                                <span class="error-msg" id="event-date-error"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Offer Letter Specific Details (Hidden by default) -->
+                    <div class="form-group-section dynamic-section hidden" id="offer-details-section">
+                        <h3>4. Coordinator Position Details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="year-branch">Year & Branch <span class="required">*</span></label>
+                                <input type="text" id="year-branch" name="year_branch" placeholder="e.g. III B.Tech CSE">
+                                <span class="error-msg" id="year-branch-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="department-name">Department Name <span class="required">*</span></label>
+                                <input type="text" id="department-name" name="department" placeholder="e.g. Computer Science & Engineering">
+                                <span class="error-msg" id="department-name-error"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="submit-btn" class="btn btn-primary btn-large">Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 Trinity College of Engineering & Technology (Autonomous), Peddapalli. All Rights Reserved.</p>
+        <p class="footer-subtext">Research & Development (R&D) Cell Administration Portal</p>
+    </footer>
+
+    <!-- Frontend logic -->
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Trinity R&D Cell Portal</title>
+    <meta name="description" content="Administrative control center to view, approve, or reject R&D participant and coordinator submissions.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-container">
+            <span class="logo-accent">TRINITY</span> R&D CELL PORTAL
+        </div>
+        <nav class="nav-links">
+            <a href="/" class="admin-link-btn" id="public-page-nav-link">Registration Form</a>
+            <button id="logout-btn" class="btn btn-secondary hidden">Logout</button>
+        </nav>
+    </header>
+
+    <!-- Login Panel Modal/Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="card login-card">
+            <div class="card-header text-center">
+                <h2>Admin Login</h2>
+                <p>Enter your credentials to access the submissions dashboard.</p>
+            </div>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required placeholder="e.g. charan">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <span class="error-msg text-center" id="login-error"></span>
+                <button type="submit" id="login-submit-btn" class="btn btn-primary btn-block">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Panel -->
+    <main id="dashboard-content" class="main-container hidden">
+        <section class="hero-section dashboard-hero">
+            <div class="hero-header-row">
+                <div>
+                    <h1>Admin Administration Dashboard</h1>
+                    <p class="subtitle">Review student applications, manage reference numbers, and dispatch automated certificates and offer letters.</p>
+                </div>
+                <div class="welcome-box">
+                    <span>Logged in as: <strong id="admin-user-display">charan</strong></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Submissions Overview -->
+        <section class="dashboard-controls-section">
+            <!-- Tabs -->
+            <div class="tabs-container">
+                <button class="tab-btn active" id="tab-certificates" data-tab="certificates">🎓 Participation Certificates</button>
+                <button class="tab-btn" id="tab-offers" data-tab="offers">💼 Coordinator Offer Letters</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-card">
+                <div class="search-box">
+                    <input type="text" id="search-submissions" placeholder="Search by name, email, event or department...">
+                </div>
+                <div class="filter-box">
+                    <label for="filter-status">Status:</label>
+                    <select id="filter-status">
+                        <option value="all">All Submissions</option>
+                        <option value="pending">Pending Review</option>
+                        <option value="approved">Approved & Sent</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+            </div>
+        </section>
+
+        <!-- Submissions Table Section -->
+        <section class="table-section">
+            <div class="card table-card">
+                <div class="table-responsive">
+                    <!-- Certificates Table -->
+                    <table class="data-table" id="certificates-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Event Name</th>
+                                <th>Event Date</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="certificates-tbody">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+
+                    <!-- Offers Table (Hidden by default) -->
+                    <table class="data-table hidden" id="offers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Reference Number</th>
+                                <th>Year & Branch</th>
+                                <th>Department Name</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="offers-tbody">
+                            <!-- Injected by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📁</div>
+                    <h3>No submissions found</h3>
+                    <p>Try adjusting your filters or check back later.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Document Processing Overlay -->
+    <div id="processing-overlay" class="processing-overlay hidden">
+        <div class="processing-card">
+            <div class="spinner"></div>
+            <h3 id="processing-title">Generating PDF & Sending Email</h3>
+            <p id="processing-message">This process communicates with Microsoft PowerPoint COM automation and connects to Gmail SMTP. Please do not close this window.</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 Trinity College of Engineering & Technology (Autonomous), Peddapalli. All Rights Reserved.</p>
+        <p class="footer-subtext">Research & Development (R&D) Cell Administration Portal</p>
+    </footer>
+
+    <!-- Admin dashboard logic -->
+    <script src="js/admin.js"></script>
+</body>
+</html>
